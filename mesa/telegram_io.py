@@ -53,3 +53,64 @@ def confirmar_leidos(ultimo_update_id):
 def chat_autorizado(chat_id):
     """Si TELEGRAM_CHAT_ID está configurado, solo ese chat puede usar el bot."""
     return not config.TELEGRAM_CHAT_ID or str(chat_id) == config.TELEGRAM_CHAT_ID
+
+
+# ----------------------------------------------------------------------
+# Menú de comandos, botones y envío de archivos
+# ----------------------------------------------------------------------
+COMANDOS_MENU = [                                  # nombres en minúsculas y sin acentos (regla de Telegram)
+    ("start", "Iniciar y abrir el menú"),
+    ("menu", "Mostrar el menú de opciones"),
+    ("analiza", "Analizar una acción · ejemplo: /analiza AAPL"),
+    ("pdf", "Reporte en PDF · ejemplo: /pdf MSFT"),
+    ("ayuda", "Cómo usar la Mesa Financiera"),
+]
+TICKERS_RAPIDOS = ["AAPL", "MSFT", "NVDA"]
+
+
+def teclado_menu():
+    """Botones bajo el mensaje del menú: analizar o pedir PDF de los tickers más usados."""
+    return {"inline_keyboard": [
+        [{"text": f"📊 {t}", "callback_data": f"analiza:{t}"} for t in TICKERS_RAPIDOS],
+        [{"text": f"📄 PDF {t}", "callback_data": f"pdf:{t}"} for t in TICKERS_RAPIDOS],
+        [{"text": "✏️ Otro ticker", "callback_data": "otro"}, {"text": "❓ Ayuda", "callback_data": "ayuda"}],
+    ]}
+
+
+def configurar_menu():
+    """Registra la lista de comandos: aparece al pulsar el botón «Menú» junto al cuadro de texto."""
+    comandos = [{"command": c, "description": d} for c, d in COMANDOS_MENU]
+    try:
+        datos = requests.post(_url("setMyCommands"), json={"commands": comandos}, timeout=20).json()
+        return bool(datos.get("ok"))
+    except requests.RequestException:
+        return False
+
+
+def enviar_menu(chat_id, texto):
+    """Envía un mensaje con los botones del menú."""
+    respuesta = requests.post(_url("sendMessage"), json={
+        "chat_id": chat_id, "text": texto[:LIMITE_MENSAJE], "reply_markup": teclado_menu()}, timeout=20)
+    datos = respuesta.json()
+    if not datos.get("ok"):
+        raise RuntimeError(f"Telegram rechazó el menú: {datos.get('description')}")
+    return datos
+
+
+def responder_boton(callback_id):
+    """Quita el relojito del botón pulsado."""
+    try:
+        requests.post(_url("answerCallbackQuery"), data={"callback_query_id": callback_id}, timeout=20)
+    except requests.RequestException:
+        pass
+
+
+def enviar_documento(chat_id, ruta, leyenda=""):
+    """Envía un archivo (por ejemplo el PDF) al chat."""
+    with open(ruta, "rb") as archivo:
+        respuesta = requests.post(_url("sendDocument"), data={"chat_id": chat_id, "caption": leyenda[:900]},
+                                  files={"document": archivo}, timeout=60)
+    datos = respuesta.json()
+    if not datos.get("ok"):
+        raise RuntimeError(f"Telegram rechazó el archivo: {datos.get('description')}")
+    return datos

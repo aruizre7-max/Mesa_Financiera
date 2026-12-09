@@ -34,7 +34,7 @@ def pipeline(ticker, avisar=print, guardar=True):
     ficha, herramientas = agente_recolector(ticker)
     if config.MODO_CLASE:
         avisar("📦 Entrega 1→2 · Iris → Euler (ficha):\n" + json.dumps(ficha, ensure_ascii=False, indent=1)[:1500]
-               + f"\n🔧 Herramientas MCP usadas: {', '.join(herramientas) or 'ninguna'}")
+               + f"\n🔧 Fuente: {ficha.get('fuente')} · herramientas: {', '.join(herramientas) or 'ninguna'}")
 
     avisar("🧮 Euler · Analista calculando e interpretando…")
     analisis = agente_analista(ficha)
@@ -50,7 +50,7 @@ def pipeline(ticker, avisar=print, guardar=True):
         "modo": modo,
         "fecha_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "entrega_1_ficha": ficha,
-        "herramientas_mcp": herramientas,
+        "herramientas": herramientas,
         "entrega_2_analisis": analisis,
         "entrega_3_nota": nota,
     }

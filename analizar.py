@@ -4,6 +4,7 @@ Ejemplos:
   python analizar.py AAPL                 → muestra todo en la terminal
   python analizar.py AAPL --simulacion    → sin llaves, con datos ficticios
   python analizar.py AAPL --telegram      → además envía cada etapa a tu chat de Telegram
+  python analizar.py AAPL --pdf           → además genera un reporte PDF en salidas/
 """
 import argparse
 import os
@@ -15,6 +16,7 @@ def main():
     parser.add_argument("ticker", help="Clave de la acción, por ejemplo AAPL")
     parser.add_argument("--simulacion", action="store_true", help="No usa llaves: datos y agentes simulados")
     parser.add_argument("--telegram", action="store_true", help="Envía el avance y la nota a TELEGRAM_CHAT_ID")
+    parser.add_argument("--pdf", action="store_true", help="Genera un reporte PDF en colores fríos en salidas/")
     args = parser.parse_args()
 
     if args.simulacion:
@@ -44,6 +46,13 @@ def main():
         from mesa.telegram_io import enviar
         enviar(config.TELEGRAM_CHAT_ID, resultado["entrega_3_nota"])
     print(f"\n💾 Evidencia guardada en: {resultado['archivo']}")
+    if args.pdf:
+        from mesa.reporte_pdf import generar_pdf
+        ruta_pdf = generar_pdf(resultado)
+        print(f"📄 Reporte PDF: {ruta_pdf}")
+        if args.telegram:
+            from mesa.telegram_io import enviar_documento
+            enviar_documento(config.TELEGRAM_CHAT_ID, ruta_pdf, "📄 Reporte · Nota educativa, no es recomendación de inversión.")
 
 
 if __name__ == "__main__":

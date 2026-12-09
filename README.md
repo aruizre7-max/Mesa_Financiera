@@ -7,17 +7,17 @@ Tú das la orden desde **Telegram**, **Batuta** (el orquestador) dirige y tres e
 
 | Agente | Personalidad | Qué hace |
 |---|---|---|
-| **Iris** · La Recolectora | Curiosa y meticulosa; jamás inventa un dato | Consulta datos reales de Alpha Vantage por MCP |
+| **Iris** · La Recolectora | Curiosa y meticulosa; jamás inventa un dato | Consulta datos reales de **Yahoo Finance** (yfinance, sin llave) |
 | **Euler** · El Analista | Riguroso con los números | Python calcula; Claude interpreta |
 | **Vera** · La Comunicadora | Clara, breve y honesta | Redacta la nota final para Telegram |
 
 ```
-Tú en Telegram: /analiza AAPL
+Tú en Telegram: /analiza AAPL  (o /menu, /pdf AAPL)
         │
         ▼
  Batuta · Orquestador (mesa/pipeline.py)
         │
-        ├─► Iris  · Recolectora ── consulta Alpha Vantage por MCP ──► ficha JSON
+        ├─► Iris  · Recolectora ── consulta Yahoo Finance ────────► ficha JSON
         ├─► Euler · Analista ───── Python calcula, Claude interpreta ─► análisis JSON
         └─► Vera  · Comunicadora ─ redacta la nota ───────────────────► mensaje en Telegram
 ```
@@ -46,7 +46,20 @@ Las instrucciones paso a paso están en [`docs/`](docs/): Guía del estudiante y
 pip install -r requirements.txt pytest
 pytest -q                               # 20 passed
 python analizar.py AAPL --simulacion    # la cadena completa con datos ficticios
+python analizar.py AAPL --pdf           # además genera el reporte PDF en salidas/
 ```
+
+## Menú de Telegram
+Al encender el bot se registra la lista de comandos (botón **Menú** junto al cuadro de texto) y `/start` o `/menu` muestran botones rápidos.
+
+| Comando | Qué hace |
+|---|---|
+| `/start`, `/menu` | Abre el menú con botones (analizar o PDF de AAPL, MSFT, NVDA, otro ticker, ayuda) |
+| `/analiza TICKER` | Nota final en el chat, por ejemplo `/analiza AAPL` |
+| `/pdf TICKER` | Nota en el chat y reporte **PDF** (paleta de colores fríos) como archivo adjunto |
+| `/ayuda` | Explica los comandos |
+
+En acciones mexicanas añade `.MX` (por ejemplo `WALMEX.MX`): Yahoo Finance las reconoce.
 
 ## Clonar en tu computadora (Ruta E)
 ```bash
@@ -63,9 +76,8 @@ cp .env.example .env                                   # abre .env y pega tus ll
 | `TELEGRAM_BOT_TOKEN` | @BotFather en Telegram |
 | `TELEGRAM_CHAT_ID` | `python obtener_chat_id.py` |
 | `ANTHROPIC_API_KEY` | Claude Console (la entrega la docente) |
-| `ALPHAVANTAGE_API_KEY` | https://www.alphavantage.co/support/#api-key (gratis, 25 consultas al día) |
 
-Dónde guardarlas, según la ruta: **Colab** → panel 🔑 · **Actions** → Settings → Secrets and variables → Actions ·
+Yahoo Finance **no necesita llave**. Dónde guardar las demás, según la ruta: **Colab** → panel 🔑 · **Actions** → Settings → Secrets and variables → Actions ·
 **Codespaces** → tu perfil → Settings → Codespaces → Codespaces secrets · **Tu computadora** → archivo `.env`.
 Nunca las escribas en el código ni las subas a GitHub.
 
